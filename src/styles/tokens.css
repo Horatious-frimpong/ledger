@@ -1,0 +1,49 @@
+/* Ledger design tokens.
+   Direction: a cash book. Leaf green and black come from the logo, the paper is faintly green like
+   ledger stock, and the one signature is the accountant's double rule under a closing balance. */
+:root {
+  --paper: #f5f8f1;
+  --surface: #ffffff;
+  --ink: #14201a;
+  --ink-soft: #4d5b52;
+  --line: #d9e0d6;
+  --line-strong: #9fab9d;
+  --leaf: #8ec446;
+  --on-leaf: #14201a;
+  --leaf-hover: #7db538;
+  --leaf-text: #2f6b12;
+  --leaf-soft: #e7f2d6;
+  --loss: #b3261e;
+  --loss-soft: #fbe4e1;
+  --focus: #2455e6;
+  --shadow: 0 1px 2px rgb(20 32 26 / 0.08), 0 8px 20px rgb(20 32 26 / 0.07);
+
+  --font-display: "Bricolage Grotesque Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius: 0.5rem;
+  --radius-sm: 0.35rem;
+  --gutter: 1rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1410;
+    --surface: #162019;
+    --ink: #e8f0e4;
+    --ink-soft: #a6b5a8;
+    --line: #2a372d;
+    --line-strong: #566859;
+    --leaf: #a6d85e;
+    --on-leaf: #10200a;
+    --leaf-hover: #b8e374;
+    --leaf-text: #a6d85e;
+    --leaf-soft: #1f3315;
+    --loss: #ff9f96;
+    --loss-soft: #3d1a17;
+    --focus: #8ab4ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}

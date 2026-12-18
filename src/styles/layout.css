@@ -1,0 +1,33 @@
+.skip-link {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+}
+.skip-link:focus { top: 0.5rem; }
+
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header::before { content: ""; display: block; height: 4px; background: var(--leaf); }
+.site-header__bar { display: flex; align-items: center; min-height: 4rem; }
+.brand {
+  display: inline-flex; align-items: center; gap: 0.7rem; min-height: 2.75rem;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.03em;
+  color: var(--ink); text-decoration: none;
+}
+/* The logo is dark on white, so it always sits on a white tile, in light and dark themes. */
+.brand__logo { width: 2.6rem; height: 2.6rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); padding: 0.1rem; }
+.brand__name { line-height: 1; }
+
+.page { padding-block: 1.75rem 4rem; }
+.crumbs { margin-bottom: 1rem; }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; color: var(--ink-soft); }
+.crumbs li + li::before { content: "/"; margin-right: 0.5rem; color: var(--line-strong); }
+.crumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.page__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+
+.site-footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2rem; background: var(--surface); }
+.trust { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+.trust li { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; color: var(--ink-soft); }
+.trust svg { color: var(--leaf-text); }
+
+/* Keep the footer at the bottom on short pages. */
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+#root > main { flex: 1; }

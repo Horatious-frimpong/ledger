@@ -1,0 +1,83 @@
+/* Organizations: a ruled list, like the lines of a cash book */
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem; }
+.toolbar__search { display: flex; gap: 0.5rem; flex: 1 1 16rem; max-width: 26rem; }
+.toolbar__search .input { flex: 1; }
+
+.ledger-list { border-top: 2px solid var(--ink); }
+.ledger-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.5rem; align-items: center;
+  padding: 1rem 0.25rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
+}
+.ledger-row:hover { background: var(--leaf-soft); }
+.ledger-row__name { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ledger-row__figures { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; color: var(--ink-soft); font-size: 0.95rem; grid-column: 1; }
+.ledger-row__figures span { white-space: nowrap; }
+.ledger-row__balance { grid-column: 2; grid-row: 1 / span 2; display: grid; justify-items: end; gap: 0.35rem; }
+.balance-figure { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; }
+@media (max-width: 34rem) {
+  .ledger-row { grid-template-columns: minmax(0, 1fr); }
+  .ledger-row__balance { grid-column: 1; grid-row: auto; justify-items: start; grid-auto-flow: column; justify-content: space-between; align-items: center; }
+}
+
+/* Totals for the chosen period */
+.period { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin-bottom: 1.5rem; }
+.period .field { width: 11rem; }
+
+.totals { display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); padding: 1.25rem 0 1.5rem; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+.total { display: grid; gap: 0.35rem; align-content: start; }
+.total__label { color: var(--ink-soft); font-weight: 600; }
+.total__figure { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 3.4vw, 2rem); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.total--revenue .total__figure { color: var(--leaf-text); }
+.total--balance { align-content: start; }
+.total__result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+
+/* The double rule: the accountant's mark under a closing balance. */
+.closing { position: relative; display: inline-block; padding-bottom: 0.7rem; }
+.closing::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+  border-top: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform-origin: left center; animation: rule-in 0.5s ease-out both;
+}
+@keyframes rule-in { from { transform: scaleX(0); } }
+.closing--profit { color: var(--leaf-text); }
+.closing--loss { color: var(--loss); }
+.closing--even { color: var(--ink); }
+
+/* Entries */
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.filters .select { width: auto; min-width: 9rem; }
+.entry-list { border-top: 2px solid var(--ink); }
+.entry {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto auto; gap: 0.25rem 1.25rem; align-items: center;
+  padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--line);
+}
+.entry__date { color: var(--ink-soft); white-space: nowrap; }
+.entry__what { display: grid; min-width: 0; }
+.entry__category { font-weight: 600; }
+.entry__note { color: var(--ink-soft); overflow-wrap: anywhere; }
+.entry__amount { font-weight: 600; text-align: right; white-space: nowrap; }
+.entry__amount--revenue { color: var(--leaf-text); }
+.entry__amount--expense { color: var(--ink); }
+@media (max-width: 40rem) {
+  .entry { grid-template-columns: minmax(0, 1fr) auto; }
+  .entry__date { grid-column: 1; grid-row: 1; }
+  .entry__amount { grid-column: 2; grid-row: 1; }
+  .entry__what { grid-column: 1; grid-row: 2; }
+  .entry .btn { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+
+/* The statement: the same shape as the PDF */
+.statement { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1rem, 4vw, 2rem); display: grid; gap: 1.75rem; box-shadow: var(--shadow); }
+.statement__title { display: grid; gap: 0.3rem; padding-bottom: 1rem; border-bottom: 3px solid var(--leaf); }
+.statement table { width: 100%; border-collapse: collapse; }
+.statement caption { text-align: left; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; padding: 0.5rem 0.6rem; background: var(--leaf-soft); }
+.statement th, .statement td { padding: 0.55rem 0.6rem; text-align: left; border-bottom: 1px solid var(--line); }
+.statement th { font-weight: 400; color: var(--ink-soft); }
+.statement td:last-child, .statement th:last-child { text-align: right; }
+.statement .count { text-align: right; color: var(--ink-soft); width: 5rem; }
+.statement tfoot th, .statement tfoot td { font-weight: 700; color: var(--ink); border-top: 1px solid var(--ink); border-bottom: 0; }
+.statement__result { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; padding: 1.1rem 1.25rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+.statement__result .total__figure { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
+.panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.danger-zone { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }

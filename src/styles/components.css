@@ -1,0 +1,90 @@
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0 1.15rem; border-radius: var(--radius-sm);
+  border: 2px solid transparent; font-weight: 700; text-decoration: none; line-height: 1.1;
+  transition: background-color 0.12s, border-color 0.12s, transform 0.06s;
+}
+.btn:active { transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn--primary { background: var(--leaf); color: var(--on-leaf); }
+.btn--primary:hover:not([disabled]) { background: var(--leaf-hover); color: var(--on-leaf); }
+.btn--secondary { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+.btn--secondary:hover:not([disabled]) { background: var(--leaf-soft); }
+.btn--ghost { background: transparent; color: var(--ink); }
+.btn--ghost:hover:not([disabled]) { background: var(--leaf-soft); }
+.btn--danger { background: var(--loss-soft); color: var(--loss); border-color: var(--loss); }
+.btn--danger:hover:not([disabled]) { background: var(--loss); color: var(--surface); }
+.btn--small { min-height: 2.75rem; padding: 0 0.85rem; font-size: 0.95rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.spinner {
+  width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent;
+  animation: spin 0.7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Forms */
+.form { display: grid; gap: 1.2rem; }
+.field { display: grid; gap: 0.35rem; align-content: start; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field__label { font-weight: 600; padding: 0; }
+.field__error { color: var(--loss); font-weight: 600; }
+.input, .select {
+  width: 100%; min-height: 2.9rem; padding: 0.5rem 0.8rem; background: var(--surface);
+  border: 2px solid var(--line-strong); border-radius: var(--radius-sm);
+}
+.input[type="date"] { height: 2.9rem; padding-block: 0; }
+.input:hover, .select:hover { border-color: var(--ink-soft); }
+.input:focus-visible, .select:focus-visible { border-color: var(--focus); outline-offset: 0; }
+.input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--loss); }
+.input-affix { display: flex; align-items: stretch; }
+.input-affix__mark {
+  display: inline-flex; align-items: center; padding: 0 0.8rem; font-weight: 700; background: var(--leaf-soft);
+  border: 2px solid var(--line-strong); border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.input-affix .input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.form-row { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+
+/* Choice between two options (Revenue or Expense) */
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.choice label {
+  position: relative; display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 1rem;
+  background: var(--surface); border: 2px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; font-weight: 700;
+}
+.choice input { width: 1.15rem; height: 1.15rem; accent-color: var(--leaf-text); margin: 0; }
+.choice label:has(input:checked) { border-color: var(--ink); background: var(--leaf-soft); }
+.choice label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Segmented buttons (periods and filters) */
+.segmented { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
+.segmented button { min-height: 2.75rem; padding: 0 1rem; background: transparent; border: 0; font-weight: 600; }
+.segmented button + button { border-left: 2px solid var(--ink); }
+.segmented button:hover { background: var(--leaf-soft); }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* Messages and empty states */
+.alert { padding: 0.9rem 1rem; border-radius: var(--radius-sm); border-left: 5px solid var(--loss); background: var(--loss-soft); }
+.alert strong { display: block; font-size: 1.1rem; }
+.alert .btn { margin-top: 0.75rem; }
+.empty { padding: 2.5rem 1.25rem; border: 2px dashed var(--line-strong); border-radius: var(--radius); display: grid; gap: 1rem; justify-items: start; }
+
+/* Result label: Profit, Loss or Even. Colour is never the only signal; each has its own arrow and word. */
+.result {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.75rem; padding: 0 0.65rem; border-radius: 999px;
+  font-weight: 700; font-size: 0.9rem; border: 2px solid var(--line-strong); background: var(--surface);
+}
+.result--profit { border-color: var(--leaf-text); background: var(--leaf-soft); color: var(--leaf-text); }
+.result--loss { border-color: var(--loss); background: var(--loss-soft); color: var(--loss); }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+
+/* Dialog */
+dialog.dialog { border: 0; border-radius: var(--radius); padding: 1.5rem; width: min(92vw, 22rem); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+dialog.dialog::backdrop { background: rgb(8 20 17 / 0.55); }
+.dialog h2 { margin-bottom: 1.25rem; }
+
+/* Toasts */
+.toasts { position: fixed; z-index: 50; left: 50%; bottom: 1rem; transform: translateX(-50%); display: grid; gap: 0.5rem; width: min(92vw, 20rem); pointer-events: none; }
+.toast { pointer-events: auto; padding: 0.8rem 1rem; border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); font-weight: 700; text-align: center; box-shadow: var(--shadow); animation: toast-in 0.18s ease-out; }
+.toast--error { background: var(--loss); color: var(--surface); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
