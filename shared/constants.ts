@@ -5,6 +5,8 @@ export const LIMITS = {
   nameMin: 2,
   nameMax: 80,
   noteMax: 200,
+  descriptionMax: 1000,
+  categoryMax: 40,
   searchMax: 80,
   /** Largest single amount: GH₵ 999,999,999.99, stored in pesewas. */
   amountMaxPesewas: 99_999_999_999,
@@ -16,7 +18,7 @@ export const LIMITS = {
 export const KINDS = ["revenue", "expense"] as const;
 export type Kind = (typeof KINDS)[number];
 
-/** One word each, so they fit the one-word screen rule. */
+/** Quick picks, one word each. Anyone can also type their own category. */
 export const CATEGORIES: Record<Kind, readonly string[]> = {
   revenue: ["Sales", "Services", "Donations", "Grants", "Fees", "Interest", "Other"],
   expense: ["Rent", "Salaries", "Supplies", "Utilities", "Transport", "Marketing", "Equipment", "Taxes", "Other"],

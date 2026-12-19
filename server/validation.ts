@@ -1,5 +1,5 @@
 import { z, ZodError, type ZodTypeAny } from "zod";
-import { CATEGORIES, KINDS, LIMITS } from "../shared/constants.js";
+import { KINDS, LIMITS } from "../shared/constants.js";
 import { isRealDate, utcDay } from "../shared/dates.js";
 import { parseAmount } from "../shared/money.js";
 import { AppError, WORDS } from "./errors.js";
@@ -60,18 +60,22 @@ export const entrySchema = z
     kind: z.enum(KINDS, { error: "Invalid" }),
     amount: amountSchema,
     happenedOn: dateSchema,
-    category: z.string({ error: "Required" }).trim().min(1, "Required"),
+    category: z
+      .string({ error: "Required" })
+      .transform((value) => value.trim().replace(/\s+/g, " "))
+      .pipe(z.string().min(1, "Required").max(LIMITS.categoryMax, "Long")),
     note: z
       .string()
       .trim()
       .max(LIMITS.noteMax, "Long")
       .nullish()
       .transform((value) => value ?? ""),
-  })
-  .superRefine((entry, ctx) => {
-    if (entry.category && !CATEGORIES[entry.kind].includes(entry.category)) {
-      ctx.addIssue({ code: "custom", path: ["category"], message: "Invalid" });
-    }
+    description: z
+      .string()
+      .trim()
+      .max(LIMITS.descriptionMax, "Long")
+      .nullish()
+      .transform((value) => value ?? ""),
   });
 
 const optionalDay = z

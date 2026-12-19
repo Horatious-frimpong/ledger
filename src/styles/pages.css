@@ -55,6 +55,10 @@
 .entry__what { display: grid; min-width: 0; }
 .entry__category { font-weight: 600; }
 .entry__note { color: var(--ink-soft); overflow-wrap: anywhere; }
+.entry__description {
+  color: var(--ink-soft); font-size: 0.92rem; overflow-wrap: anywhere; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
 .entry__amount { font-weight: 600; text-align: right; white-space: nowrap; }
 .entry__amount--revenue { color: var(--leaf-text); }
 .entry__amount--expense { color: var(--ink); }

@@ -1,0 +1,28 @@
+/* Assistant chat */
+.chat { max-width: 46rem; display: grid; gap: 1rem; }
+.chat__log { display: grid; gap: 1rem; align-content: start; min-height: 12rem; }
+.chat__starters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chat__end { scroll-margin-bottom: 7.5rem; }
+.chat__thinking { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+
+.bubble { display: grid; gap: 0.75rem; max-width: min(100%, 40rem); }
+.bubble__text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.8rem 1rem; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.bubble--user { justify-self: end; }
+.bubble--user .bubble__text { background: var(--leaf-soft); border-color: var(--leaf-text); }
+
+.proposal { padding: 1rem; border: 2px dashed var(--leaf-text); border-radius: var(--radius); background: var(--surface); display: grid; gap: 0.75rem; }
+.proposal--saved { border-style: solid; }
+.proposal--skipped { opacity: 0.65; border-color: var(--line-strong); }
+.proposal h3 { font-size: 1rem; }
+.proposal__fields { display: grid; gap: 0.35rem; }
+.proposal__fields > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.5rem; }
+.proposal__fields dt { color: var(--ink-soft); }
+.proposal__fields dd { overflow-wrap: anywhere; white-space: pre-line; }
+.proposal__fields .is-changed dd { font-weight: 700; }
+.proposal__was { color: var(--ink-soft); font-weight: 400; margin-right: 0.5rem; }
+.proposal__state { font-weight: 700; margin: 0; }
+.proposal__state--saved { color: var(--leaf-text); }
+
+.chat__composer { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: end; padding: 0.75rem 0 1rem; background: var(--paper); }
+.chat__composer .textarea { min-height: 3.4rem; }
+@media (max-width: 34rem) { .proposal__fields > div { grid-template-columns: 5.5rem minmax(0, 1fr); } }

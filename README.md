@@ -8,12 +8,17 @@ What it does
 - **Organizations**: add as many as you like. Each one keeps its own records, and the server only ever
   reads or changes records through the organization's own address, so one organization can never see
   another's revenue or expenses (the tests prove this).
-- **Entries**: one-time revenue and expenses with an amount, date, category and optional note.
+- **Entries**: one-time revenue and expenses with an amount, date, category (pick a quick one or type your own), and an optional short note and longer description.
 - **Profit or loss**: revenue minus expenses for any period (month, quarter, year, all, or your own dates).
   The result is Profit, Loss or Even. The sums are done in the database on whole pesewas, so there is no
   rounding drift (GH₵ 0.10 + GH₵ 0.20 is exactly GH₵ 0.30).
 - **Report**: a Profit and Loss Statement for the chosen period, shown on screen and downloadable as a PDF
   with a reference number.
+- **Assistant**: a chat page for each organization. It can answer questions, spot problems (large or
+  duplicate entries, missing months, near-identical categories), explain a profit or loss, and prepare new
+  entries or changes from a typed message such as "Paid GH₵ 200 for fuel yesterday". It only ever
+  suggests: nothing is saved until you press Confirm. It can see only the organization you opened, and
+  it cannot delete anything.
 - **Screen words**: every label, button and message is one word.
 - There is no login, by design (you are the only user). Anyone who can open the site can see and change
   everything, so keep it on your own computer or behind a private address.
@@ -53,5 +58,10 @@ Tests wipe their database, so use a separate one:
 Security: strict Content-Security-Policy, HSTS, no framing, locked-down Permissions-Policy, parameterised SQL
 only, input checked on the server, writes rate limited, one-word error messages (no technical detail leaks).
 The PDF fonts are Liberation Sans (SIL Open Font License).
+
+The assistant uses Claude through Anthropic's API (set `ANTHROPIC_API_KEY`; optional `ASSISTANT_MODEL`). When you use it, the questions and the records it looks up for the open organization
+are sent to Anthropic to produce the answer. Because there is no login, each visitor is limited to 20 questions
+an hour, so a stranger can't run up your bill. There is no daily limit. The tests use a
+scripted stand-in, so they never call the real service.
 
 Ideas for later: repeating (recurring) entries, a password, CSV export.

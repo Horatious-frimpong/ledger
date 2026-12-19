@@ -2,6 +2,8 @@ import { Router, type Request } from "express";
 import { AppError, WORDS } from "../errors.js";
 import { isForeignKeyViolation, query } from "../db.js";
 import { rateLimit } from "../security.js";
+import type { Kind } from "../../shared/constants.js";
+import { canonicalCategory } from "../categories.js";
 import { entryListSchema, entrySchema, parse, uuidSchema } from "../validation.js";
 import { loadOrganization } from "./organizations.js";
 
@@ -16,11 +18,12 @@ type EntryRow = {
   amount_pesewas: number;
   category: string;
   note: string;
+  description: string;
   happened_on: string;
   created_at: Date;
 };
 
-const COLUMNS = "id, kind, amount_pesewas, category, note, happened_on, created_at";
+const COLUMNS = "id, kind, amount_pesewas, category, note, description, happened_on, created_at";
 
 const toEntry = (row: EntryRow) => ({
   id: row.id,
@@ -28,6 +31,7 @@ const toEntry = (row: EntryRow) => ({
   amount: row.amount_pesewas,
   category: row.category,
   note: row.note,
+  description: row.description,
   happenedOn: row.happened_on,
   createdAt: row.created_at,
 });
@@ -37,6 +41,19 @@ function entryId(req: Request): string {
   if (!id.success) throw new AppError(404, WORDS.missing);
   return id.data;
 }
+
+/** The categories already used in this organization, for suggestions and filters. */
+entriesRouter.get("/organizations/:orgId/categories", async (req, res) => {
+  const org = await loadOrganization(req);
+  const rows = await query<{ kind: Kind; category: string }>(
+    "select distinct kind, category from entries where organization_id = $1 order by category",
+    [org.id],
+  );
+  res.json({
+    revenue: rows.filter((r) => r.kind === "revenue").map((r) => r.category),
+    expense: rows.filter((r) => r.kind === "expense").map((r) => r.category),
+  });
+});
 
 entriesRouter.get("/organizations/:orgId/entries", async (req, res) => {
   const org = await loadOrganization(req);
@@ -54,7 +71,7 @@ entriesRouter.get("/organizations/:orgId/entries", async (req, res) => {
   if (f.to) add("happened_on <= ?", f.to);
   if (f.q) {
     params.push(`%${escapeLike(f.q)}%`);
-    where.push(`(note ilike $${params.length} or category ilike $${params.length})`);
+    where.push(`(note ilike $${params.length} or description ilike $${params.length} or category ilike $${params.length})`);
   }
   const clause = `where ${where.join(" and ")}`;
   const [rows, count] = await Promise.all([
@@ -72,11 +89,12 @@ entriesRouter.get("/organizations/:orgId/entries", async (req, res) => {
 entriesRouter.post("/organizations/:orgId/entries", write, async (req, res) => {
   const org = await loadOrganization(req);
   const e = parse(entrySchema, req.body);
+  const category = await canonicalCategory(org.id, e.kind, e.category);
   try {
     const rows = await query<EntryRow>(
-      `insert into entries (organization_id, kind, amount_pesewas, category, note, happened_on)
-       values ($1, $2, $3, $4, $5, $6) returning ${COLUMNS}`,
-      [org.id, e.kind, e.amount, e.category, e.note, e.happenedOn],
+      `insert into entries (organization_id, kind, amount_pesewas, category, note, description, happened_on)
+       values ($1, $2, $3, $4, $5, $6, $7) returning ${COLUMNS}`,
+      [org.id, e.kind, e.amount, category, e.note, e.description, e.happenedOn],
     );
     res.status(201).json({ entry: toEntry(rows[0]!) });
   } catch (error) {
@@ -97,12 +115,13 @@ entriesRouter.patch("/organizations/:orgId/entries/:entryId", write, async (req,
   const org = await loadOrganization(req);
   const id = entryId(req);
   const e = parse(entrySchema, req.body);
+  const category = await canonicalCategory(org.id, e.kind, e.category);
   const rows = await query<EntryRow>(
     `update entries
-        set kind = $3, amount_pesewas = $4, category = $5, note = $6, happened_on = $7, updated_at = now()
+        set kind = $3, amount_pesewas = $4, category = $5, note = $6, description = $7, happened_on = $8, updated_at = now()
       where id = $1 and organization_id = $2
       returning ${COLUMNS}`,
-    [id, org.id, e.kind, e.amount, e.category, e.note, e.happenedOn],
+    [id, org.id, e.kind, e.amount, category, e.note, e.description, e.happenedOn],
   );
   if (!rows[0]) throw new AppError(404, WORDS.missing);
   res.json({ entry: toEntry(rows[0]) });

@@ -23,6 +23,9 @@ create table if not exists entries (
 create index if not exists entries_org_date_idx on entries (organization_id, happened_on desc, created_at desc);
 create index if not exists entries_org_kind_idx on entries (organization_id, kind, category);
 
+-- A longer free-text description (added after the first version, so it is added to existing tables too).
+alter table entries add column if not exists description text not null default '' check (char_length(description) <= 1000);
+
 -- Fixed-window rate limiting shared by every server instance.
 create table if not exists rate_limits (
   key       text primary key,

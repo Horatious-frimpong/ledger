@@ -112,12 +112,51 @@ describe("entries", () => {
     assert.equal((await post({ happenedOn: "1999-12-31" })).fields.happenedOn, "Early");
     assert.equal((await post({ happenedOn: "2026-02-30" })).fields.happenedOn, "Invalid");
     assert.equal((await post({ happenedOn: "" })).fields.happenedOn, "Required");
-    assert.equal((await post({ category: "Rent" })).fields.category, "Invalid"); // Rent is not a revenue category
-    assert.equal((await post({ kind: "expense", category: "Sales" })).fields.category, "Invalid");
     assert.equal((await post({ category: "" })).fields.category, "Required");
+    assert.equal((await post({ category: "   " })).fields.category, "Required");
+    assert.equal((await post({ category: "x".repeat(41) })).fields.category, "Long");
+    assert.equal((await post({ description: "x".repeat(1001) })).fields.description, "Long");
     assert.equal((await post({ kind: "gift" })).fields.kind, "Invalid");
     assert.equal((await post({ note: "x".repeat(201) })).fields.note, "Long");
     assert.equal((await query<{ n: number }>("select count(*)::int as n from entries"))[0]?.n, 0);
+  });
+
+  it("lets you type your own category and keeps its spelling consistent", async () => {
+    const c = new Client();
+    const org = await makeOrg(c, "Alpha");
+    const other = await makeOrg(c, "Beta");
+    const post = async (id: string, over: Record<string, unknown>) => (await c.post(`/api/organizations/${id}/entries`, entry(over))).json.entry.category;
+    assert.equal(await post(org, { kind: "expense", category: "  Fuel   for  the van " }), "Fuel for the van");
+    assert.equal(await post(org, { kind: "expense", category: "FUEL FOR THE VAN" }), "Fuel for the van"); // reuses the first spelling
+    assert.equal(await post(org, { kind: "expense", category: "rent" }), "Rent"); // matches a quick pick
+    assert.equal(await post(org, { kind: "revenue", category: "Church offering" }), "Church offering");
+    assert.equal(await post(org, { kind: "revenue", category: "Rent" }), "Rent"); // any text is fine for either type
+    assert.equal(await post(org, { kind: "expense", category: "Ghana cedi coins ₵" }), "Ghana cedi coins ₵");
+    const s = (await c.get(`/api/organizations/${org}/summary?${YEAR}`)).json.summary;
+    assert.deepEqual(s.expensesByCategory.map((r: any) => [r.category, r.count]).sort(), [["Fuel for the van", 2], ["Ghana cedi coins ₵", 1], ["Rent", 1]]);
+    // Another organization does not see this organization's own categories, and spelling is not shared.
+    const used = (await c.get(`/api/organizations/${org}/categories`)).json;
+    assert.deepEqual(used.revenue, ["Church offering", "Rent"]);
+    assert.ok(used.expense.includes("Fuel for the van"));
+    assert.deepEqual((await c.get(`/api/organizations/${other}/categories`)).json, { revenue: [], expense: [] });
+    assert.equal(await post(other, { kind: "expense", category: "fuel for the van" }), "fuel for the van");
+    assert.equal((await c.get(`/api/organizations/00000000-0000-4000-8000-000000000000/categories`)).status, 404);
+  });
+
+  it("keeps a longer description and finds entries by it", async () => {
+    const c = new Client();
+    const org = await makeOrg(c, "Alpha");
+    const text = "Paid to the caterer.\nThree trays of jollof, two of waakye.";
+    const res = await c.post(`/api/organizations/${org}/entries`, entry({ kind: "expense", category: "Catering", description: `  ${text}  ` }));
+    assert.equal(res.status, 201);
+    assert.equal(res.json.entry.description, text);
+    await addEntry(c, org, { note: "plain" });
+    assert.equal((await c.post(`/api/organizations/${org}/entries`, entry())).json.entry.description, ""); // optional
+    assert.equal((await c.get(`/api/organizations/${org}/entries?q=waakye`)).json.total, 1);
+    const id = res.json.entry.id;
+    const edited = await c.patch(`/api/organizations/${org}/entries/${id}`, entry({ kind: "expense", category: "Catering", description: "Changed" }));
+    assert.equal(edited.json.entry.description, "Changed");
+    assert.equal((await c.get(`/api/organizations/${org}/entries/${id}`)).json.entry.description, "Changed");
   });
 
   it("edits and deletes an entry, including switching its type", async () => {
@@ -339,7 +378,7 @@ describe("safety", () => {
     const c = new Client();
     const broken = await c.request("POST", "/api/organizations", "{not json", {});
     assert.deepEqual([broken.status, broken.json.error], [400, "Check"]);
-    const huge = await c.request("POST", "/api/organizations", { name: "x".repeat(30_000) });
+    const huge = await c.request("POST", "/api/organizations", { name: "x".repeat(70_000) });
     assert.deepEqual([huge.status, huge.json.error], [413, "Large"]);
     const nothing = await c.get("/api/nothing-here");
     assert.deepEqual([nothing.status, nothing.json.error], [404, "Missing"]);
@@ -368,6 +407,17 @@ describe("first start and connection problems", () => {
       "select count(*)::int as n from information_schema.tables where table_schema = 'public' and table_name in ('organizations','entries','rate_limits')",
     );
     assert.equal(tables[0]?.n, 3);
+  });
+
+  it("adds the description column to a database made by the first version", async () => {
+    await closePool();
+    await query("alter table entries drop column description");
+    await closePool();
+    const res = await new Client().post("/api/organizations", { name: "Upgrade Check" });
+    assert.equal(res.status, 201);
+    const org = res.json.organization.id;
+    const added = await new Client().post(`/api/organizations/${org}/entries`, entry({ description: "after upgrade" }));
+    assert.equal(added.json.entry.description, "after upgrade");
   });
 
   it("shows one plain word when the records can't be reached", async () => {

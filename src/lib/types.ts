@@ -12,9 +12,17 @@ export type Entry = {
   amount: number;
   category: string;
   note: string;
+  description: string;
   happenedOn: string;
   createdAt: string;
 };
+
+/** Categories already used in one organization. */
+export type UsedCategories = { revenue: string[]; expense: string[] };
+
+/** A change the assistant suggests. Nothing is saved until the owner confirms it. */
+export type ProposedFields = { kind: Kind; amount: string; happenedOn: string; category: string; note: string; description: string };
+export type Proposal = { id: string; action: "add" | "edit"; entryId?: string; entry: ProposedFields; before?: ProposedFields };
 
 export type Paged<T> = { items: T[]; total: number; page: number; limit: number };
 

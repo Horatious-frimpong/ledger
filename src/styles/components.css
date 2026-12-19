@@ -45,6 +45,17 @@
 .input-affix .input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .form-row { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 
+.textarea { min-height: 6.5rem; resize: vertical; line-height: 1.5; }
+
+/* Quick picks under a text box */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  min-height: 2.75rem; padding: 0 0.85rem; background: var(--surface); border: 1.5px solid var(--line-strong);
+  border-radius: 999px; font-weight: 600; font-size: 0.95rem;
+}
+.chip:hover { background: var(--leaf-soft); border-color: var(--ink-soft); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
 /* Choice between two options (Revenue or Expense) */
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .choice label {

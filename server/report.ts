@@ -112,7 +112,7 @@ export async function renderStatement(org: { id: string; name: string }, summary
     }
     for (const row of rows) {
       ensureSpace(22);
-      doc.font("Regular").fontSize(10.5).fillColor(INK).text(row.category, L + 8, y + 6, { width: 220, lineBreak: false });
+      doc.font("Regular").fontSize(10.5).fillColor(INK).text(row.category, L + 8, y + 6, { width: 220, lineBreak: false, ellipsis: true });
       doc.fillColor(GREY).text(String(row.count), entriesX, y + 6, { width: 80, align: "right", lineBreak: false });
       doc.fillColor(INK).text(formatCedis(row.total), amountX, y + 6, { width: 142, align: "right", lineBreak: false });
       y += 22;

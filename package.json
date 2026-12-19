@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "tsx watch --env-file-if-exists=.env server/dev.ts",
@@ -17,6 +19,7 @@
     "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@fontsource-variable/bricolage-grotesque": "^5.2.0",
     "@fontsource-variable/ibm-plex-sans": "^5.2.0",
     "express": "^5.1.0",
@@ -40,5 +43,7 @@
     "typescript": "~5.8.3",
     "vite": "^7.0.0"
   },
-  "allowScripts": { "esbuild@0.28.2": true }
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
 }

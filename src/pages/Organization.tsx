@@ -10,7 +10,7 @@ import { Empty, ErrorState, Loading } from "../components/States";
 import { api, qs } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { usePeriod } from "../lib/period";
-import type { Entry, Paged, Summary } from "../lib/types";
+import type { Entry, Paged, Summary, UsedCategories } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 import { useOrganization } from "../lib/useOrganization";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -25,12 +25,14 @@ export default function Organization() {
   usePageTitle(organization?.name);
 
   const kind = (["revenue", "expense"] as const).find((k) => k === params.get("kind"));
-  const category = ALL_CATEGORIES.find((c) => c === params.get("category"));
+  const category = params.get("category")?.slice(0, LIMITS.categoryMax) || undefined;
   const q = params.get("q") ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
   const [text, setText] = useState(q);
 
   const summary = useAsync((signal) => api<{ summary: Summary }>(`/organizations/${orgId}/summary?${qs(period)}`, { signal }), [orgId, period.from, period.to]);
+  const used = useAsync((signal) => api<UsedCategories>(`/organizations/${orgId}/categories`, { signal }), [orgId]);
+  const categoryOptions = [...new Set([...ALL_CATEGORIES, ...(used.data?.revenue ?? []), ...(used.data?.expense ?? []), ...(category ? [category] : [])])].sort((a, b) => a.localeCompare(b));
   const entries = useAsync(
     (signal) => api<Paged<Entry>>(`/organizations/${orgId}/entries?${qs({ ...period, kind, category, q, page, limit: LIMITS.pageSize })}`, { signal }),
     [orgId, period.from, period.to, kind, category, q, page],
@@ -66,6 +68,7 @@ export default function Organization() {
         <div className="btn-row">
           <Link to={{ pathname: `/o/${orgId}/add`, search: here }} state={{ kind: kind ?? "revenue" }} className="btn btn--primary">Add</Link>
           <Link to={{ pathname: `/o/${orgId}/report`, search: qs(period) }} className="btn btn--secondary">Report</Link>
+          <Link to={`/o/${orgId}/assistant`} className="btn btn--secondary">Assistant</Link>
           <Link to={`/o/${orgId}/edit`} className="btn btn--ghost">Edit</Link>
         </div>
       </div>
@@ -110,7 +113,7 @@ export default function Organization() {
         <label className="sr-only" htmlFor="category">Category</label>
         <select id="category" className="select" value={category ?? ""} onChange={(e) => change({ category: e.target.value || undefined })}>
           <option value="">Category</option>
-          {ALL_CATEGORIES.map((name) => (
+          {categoryOptions.map((name) => (
             <option key={name} value={name}>{name}</option>
           ))}
         </select>
@@ -142,6 +145,7 @@ export default function Organization() {
                 <span className="entry__what">
                   <span className="entry__category">{entry.category}</span>
                   {entry.note && <span className="entry__note">{entry.note}</span>}
+                  {entry.description && <span className="entry__description">{entry.description}</span>}
                 </span>
                 <span className={`entry__amount entry__amount--${entry.kind} num`}>
                   <span className="sr-only">{entry.kind === "revenue" ? "Revenue" : "Expense"} </span>

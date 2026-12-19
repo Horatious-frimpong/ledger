@@ -9,7 +9,7 @@ import { ErrorState, Loading } from "../components/States";
 import { api, toApiError } from "../lib/api";
 import { today } from "../lib/format";
 import { useToast } from "../lib/toast";
-import type { Entry } from "../lib/types";
+import type { Entry, UsedCategories } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 import { useOrganization } from "../lib/useOrganization";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -26,6 +26,7 @@ function Form({ orgId, entry, startKind, back }: { orgId: string; entry?: Entry;
   const [date, setDate] = useState(entry?.happenedOn ?? today());
   const [category, setCategory] = useState(entry?.category ?? "");
   const [note, setNote] = useState(entry?.note ?? "");
+  const [description, setDescription] = useState(entry?.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -35,16 +36,15 @@ function Form({ orgId, entry, startKind, back }: { orgId: string; entry?: Entry;
     if (Object.keys(errors).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [errors]);
 
-  function chooseKind(next: Kind) {
-    setKind(next);
-    if (!CATEGORIES[next].includes(category)) setCategory("");
-  }
+  // Quick picks: the standard ones plus any this organization has used before. Typing your own is always allowed.
+  const used = useAsync((signal) => api<UsedCategories>(`/organizations/${orgId}/categories`, { signal }), [orgId]);
+  const suggestions = [...new Set([...CATEGORIES[kind], ...(used.data?.[kind] ?? [])])];
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setErrors({});
-    const body = { kind, amount, happenedOn: date, category, note };
+    const body = { kind, amount, happenedOn: date, category, note, description };
     try {
       if (entry) await api(`/organizations/${orgId}/entries/${entry.id}`, { method: "PATCH", body });
       else await api(`/organizations/${orgId}/entries`, { method: "POST", body });
@@ -80,7 +80,7 @@ function Form({ orgId, entry, startKind, back }: { orgId: string; entry?: Entry;
           <div className="choice">
             {KINDS.map((option) => (
               <label key={option}>
-                <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => chooseKind(option)} />
+                <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => setKind(option)} />
                 {KIND_WORD[option]}
               </label>
             ))}
@@ -104,17 +104,25 @@ function Form({ orgId, entry, startKind, back }: { orgId: string; entry?: Entry;
 
         <Field label="Category" error={errors.category}>
           {(props) => (
-            <select {...props} className="select" value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Select</option>
-              {CATEGORIES[kind].map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </select>
+            <>
+              <input {...props} className="input" value={category} maxLength={LIMITS.categoryMax} autoComplete="off" onChange={(e) => setCategory(e.target.value)} />
+              <div className="chips" role="group" aria-label="Suggestions">
+                {suggestions.map((name) => (
+                  <button key={name} type="button" className="chip" aria-pressed={category.trim().toLowerCase() === name.toLowerCase()} onClick={() => setCategory(name)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </Field>
 
         <Field label="Note" error={errors.note}>
           {(props) => <input {...props} className="input" value={note} maxLength={LIMITS.noteMax} autoComplete="off" onChange={(e) => setNote(e.target.value)} />}
+        </Field>
+
+        <Field label="Description" error={errors.description}>
+          {(props) => <textarea {...props} className="input textarea" rows={4} value={description} maxLength={LIMITS.descriptionMax} onChange={(e) => setDescription(e.target.value)} />}
         </Field>
 
         <div className="btn-row">
