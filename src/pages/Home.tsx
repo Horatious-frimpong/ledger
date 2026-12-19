@@ -6,9 +6,11 @@ import { Empty, ErrorState, Loading } from "../components/States";
 import { Pagination } from "../components/Pagination";
 import { ResultPill } from "../components/Result";
 import { api, qs } from "../lib/api";
+import { usePeriod } from "../lib/period";
 import type { OrganizationRow, Paged } from "../lib/types";
 import { useAsync } from "../lib/useAsync";
 import { usePageTitle } from "../lib/usePageTitle";
+import type { Overview } from "./All";
 
 export default function Home() {
   usePageTitle(undefined);
@@ -21,6 +23,13 @@ export default function Home() {
     (signal) => api<Paged<OrganizationRow>>(`/organizations?${qs({ q, page, limit: LIMITS.pageSize })}`, { signal }),
     [q, page],
   );
+
+  // The combined figures and Personal sit above the organizations (not while searching or on later pages).
+  const [period] = usePeriod();
+  const overview = useAsync((signal) => api<Overview>(`/overview?${qs(period)}`, { signal }), [period.from, period.to]);
+  const personal = overview.data?.spaces.find((space) => space.personal);
+  const combined = overview.data?.summary;
+  const showTop = !q && page === 1 && Boolean(combined);
 
   function search(event: FormEvent) {
     event.preventDefault();
@@ -44,6 +53,39 @@ export default function Home() {
             <button type="submit" className="btn btn--secondary">Search</button>
           </div>
         </form>
+      )}
+
+      {showTop && combined && (
+        <ul className="ledger-list ledger-list--top">
+          <li>
+            <Link to="/all" className="ledger-row">
+              <span className="ledger-row__name">All</span>
+              <span className="ledger-row__figures num">
+                <span>Revenue {formatCedis(combined.revenue)}</span>
+                <span>Expenses {formatCedis(combined.expenses)}</span>
+              </span>
+              <span className="ledger-row__balance">
+                <span className="balance-figure num">{formatCedis(combined.balance)}</span>
+                <ResultPill result={combined.result} />
+              </span>
+            </Link>
+          </li>
+          {personal && (
+            <li>
+              <Link to={`/o/${personal.id}`} className="ledger-row">
+                <span className="ledger-row__name">{personal.name}</span>
+                <span className="ledger-row__figures num">
+                  <span>Revenue {formatCedis(personal.revenue)}</span>
+                  <span>Expenses {formatCedis(personal.expenses)}</span>
+                </span>
+                <span className="ledger-row__balance">
+                  <span className="balance-figure num">{formatCedis(personal.balance)}</span>
+                  <ResultPill result={personal.result} />
+                </span>
+              </Link>
+            </li>
+          )}
+        </ul>
       )}
 
       {error && !data ? (

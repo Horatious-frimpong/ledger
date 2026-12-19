@@ -10,6 +10,7 @@ const Organization = lazy(() => import("./pages/Organization"));
 const EditOrganization = lazy(() => import("./pages/EditOrganization"));
 const EntryForm = lazy(() => import("./pages/EntryForm"));
 const Assistant = lazy(() => import("./pages/Assistant"));
+const All = lazy(() => import("./pages/All"));
 const Report = lazy(() => import("./pages/Report"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -19,6 +20,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="all" element={<All />} />
           <Route path="new" element={<NewOrganization />} />
           <Route path="o/:orgId" element={<Organization />} />
           <Route path="o/:orgId/edit" element={<EditOrganization />} />

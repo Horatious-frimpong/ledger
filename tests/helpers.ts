@@ -24,6 +24,8 @@ export async function stopServer() {
 
 export async function resetDb() {
   await query("truncate organizations, rate_limits restart identity cascade");
+  // The built-in General space is part of every fresh database.
+  await query("insert into organizations (name, is_personal) values ('General', true)");
 }
 
 let counter = 0;

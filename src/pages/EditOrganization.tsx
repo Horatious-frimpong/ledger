@@ -75,7 +75,7 @@ export default function EditOrganization() {
   const { organization, error, reload } = useOrganization(orgId);
   usePageTitle(organization ? `Edit ${organization.name}` : "Edit");
 
-  if (error?.status === 404) return <NotFound />;
+  if (error?.status === 404 || organization?.personal) return <NotFound />;
   return (
     <div className="container--narrow page">
       <Crumbs items={[{ label: "Organizations", to: "/" }, { label: organization?.name ?? "…", to: `/o/${orgId}` }, { label: "Edit" }]} />

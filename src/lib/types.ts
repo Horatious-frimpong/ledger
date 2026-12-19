@@ -2,7 +2,7 @@ import type { Kind, Result } from "../../shared/constants";
 
 export type { Kind, Result };
 
-export type Organization = { id: string; name: string; createdAt: string };
+export type Organization = { id: string; name: string; createdAt: string; /** The built-in space for records that belong to no organization. */ personal: boolean };
 export type OrganizationRow = Organization & { revenue: number; expenses: number; balance: number; result: Result };
 
 export type Entry = {
@@ -23,6 +23,9 @@ export type UsedCategories = { revenue: string[]; expense: string[] };
 /** A change the assistant suggests. Nothing is saved until the owner confirms it. */
 export type ProposedFields = { kind: Kind; amount: string; happenedOn: string; category: string; note: string; description: string };
 export type Proposal = { id: string; action: "add" | "edit"; entryId?: string; entry: ProposedFields; before?: ProposedFields };
+
+/** One line of the combined view: an organization, or Personal. */
+export type Space = { id: string; name: string; personal: boolean; revenue: number; expenses: number; balance: number; result: Result };
 
 export type Paged<T> = { items: T[]; total: number; page: number; limit: number };
 

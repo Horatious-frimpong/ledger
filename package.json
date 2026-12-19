@@ -19,7 +19,6 @@
     "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
     "@fontsource-variable/bricolage-grotesque": "^5.2.0",
     "@fontsource-variable/ibm-plex-sans": "^5.2.0",
     "express": "^5.1.0",

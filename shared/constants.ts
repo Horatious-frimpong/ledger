@@ -1,6 +1,9 @@
 /** Limits, names and categories shared by the site and the server. */
 export const APP_NAME = "Ledger";
 
+/** The built-in space for records that belong to no organization. */
+export const SPACE_NAME = "General";
+
 export const LIMITS = {
   nameMin: 2,
   nameMax: 80,

@@ -34,7 +34,7 @@ if (!raw) {
     }
   }
 }
-process.env.ANTHROPIC_API_KEY?.trim()
-  ? ok("ANTHROPIC_API_KEY is set (the Assistant is on)")
-  : console.log("  info ANTHROPIC_API_KEY is empty, so the Assistant page will say Unavailable. Add a key to .env to turn it on.");
+process.env.GEMINI_API_KEY?.trim()
+  ? ok("GEMINI_API_KEY is set (the Assistant is on)")
+  : console.log("  info GEMINI_API_KEY is empty, so the Assistant page will say Unavailable. Add a free key from https://aistudio.google.com/apikey to .env to turn it on.");
 console.log(process.exitCode ? "\nFix the items marked FIX, then run this again." : "\nAll good. Run `npm run dev`.");

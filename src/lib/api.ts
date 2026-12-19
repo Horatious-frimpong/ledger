@@ -50,10 +50,10 @@ export function qs(values: Record<string, string | number | undefined | null>): 
 }
 
 /** Download the PDF statement. Throws ApiError if the server refuses. */
-export async function downloadStatement(organizationId: string, from: string, to: string): Promise<void> {
+export async function downloadStatement(organizationId: string | null, from: string, to: string): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(`/api/organizations/${organizationId}/report.pdf?${qs({ from, to })}`, { credentials: "same-origin" });
+    response = await fetch(`/api/${organizationId ? `organizations/${organizationId}` : "overview"}/report.pdf?${qs({ from, to })}`, { credentials: "same-origin" });
   } catch {
     throw new ApiError(0, "Offline");
   }

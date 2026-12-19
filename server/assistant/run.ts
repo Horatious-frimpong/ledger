@@ -45,7 +45,7 @@ export async function runAssistant(params: {
       reply = await model.complete({ system, tools: TOOLS, messages });
     } catch (error) {
       if (isConfigurationProblem(error)) {
-        console.error(`The assistant's model service refused the request (${(error as Error).message}). Check ANTHROPIC_API_KEY and ASSISTANT_MODEL.`);
+        console.error(`The assistant's model service refused the request (${(error as Error).message}). Check GEMINI_API_KEY and ASSISTANT_MODEL.`);
         throw new AppError(503, WORDS.unavailable);
       }
       if (isBusy(error)) throw new AppError(429, WORDS.wait);

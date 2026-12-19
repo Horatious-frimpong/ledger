@@ -69,7 +69,7 @@ export default function Organization() {
           <Link to={{ pathname: `/o/${orgId}/add`, search: here }} state={{ kind: kind ?? "revenue" }} className="btn btn--primary">Add</Link>
           <Link to={{ pathname: `/o/${orgId}/report`, search: qs(period) }} className="btn btn--secondary">Report</Link>
           <Link to={`/o/${orgId}/assistant`} className="btn btn--secondary">Assistant</Link>
-          <Link to={`/o/${orgId}/edit`} className="btn btn--ghost">Edit</Link>
+          {organization && !organization.personal && <Link to={`/o/${orgId}/edit`} className="btn btn--ghost">Edit</Link>}
         </div>
       </div>
 

@@ -5,6 +5,8 @@ download a Profit and Loss Statement as a PDF. Amounts are in Ghana cedis (GH₵
 
 What it does
 
+- **General**: a built-in space for records that belong to no organization. It works like an organization (totals, report, assistant) but can't be renamed or deleted.
+- **All**: one screen with the combined revenue, expenses and balance of every organization and General, a line for each, and a combined report to download.
 - **Organizations**: add as many as you like. Each one keeps its own records, and the server only ever
   reads or changes records through the organization's own address, so one organization can never see
   another's revenue or expenses (the tests prove this).
@@ -59,8 +61,8 @@ Security: strict Content-Security-Policy, HSTS, no framing, locked-down Permissi
 only, input checked on the server, writes rate limited, one-word error messages (no technical detail leaks).
 The PDF fonts are Liberation Sans (SIL Open Font License).
 
-The assistant uses Claude through Anthropic's API (set `ANTHROPIC_API_KEY`; optional `ASSISTANT_MODEL`). When you use it, the questions and the records it looks up for the open organization
-are sent to Anthropic to produce the answer. Because there is no login, each visitor is limited to 20 questions
+The assistant uses Google Gemini (set `GEMINI_API_KEY`, a free key from https://aistudio.google.com/apikey; optional `ASSISTANT_MODEL`, default `gemini-2.5-flash`). When you use it, the questions and the records it looks up for the open organization
+are sent to Google to produce the answer. The free Gemini plan has its own limits, and Google may use free-plan content to improve its products, so keep that in mind for private figures. Because there is no login, each visitor is limited to 20 questions
 an hour, so a stranger can't run up your bill. There is no daily limit. The tests use a
 scripted stand-in, so they never call the real service.
 

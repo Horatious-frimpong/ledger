@@ -1,5 +1,7 @@
 // The database tables. The server applies this the first time it connects (see ensureSchema in
 // db.ts), and it is safe to run any number of times. `npm run db:migrate` runs it on demand.
+import { SPACE_NAME } from "../shared/constants.js";
+
 export const SCHEMA_SQL = `
 create table if not exists organizations (
   id          uuid primary key default gen_random_uuid(),
@@ -25,6 +27,16 @@ create index if not exists entries_org_kind_idx on entries (organization_id, kin
 
 -- A longer free-text description (added after the first version, so it is added to existing tables too).
 alter table entries add column if not exists description text not null default '' check (char_length(description) <= 1000);
+
+-- The built-in General space: records that belong to no organization. There is exactly one.
+-- Organization names stay unique among organizations only.
+alter table organizations add column if not exists is_personal boolean not null default false;
+drop index if exists organizations_name_key;
+create unique index if not exists organizations_name_user_key on organizations (lower(name)) where not is_personal;
+create unique index if not exists organizations_personal_key on organizations (is_personal) where is_personal;
+insert into organizations (name, is_personal) values ('${SPACE_NAME}', true) on conflict do nothing;
+-- Databases made by the first version called it Personal.
+update organizations set name = '${SPACE_NAME}' where is_personal and name <> '${SPACE_NAME}';
 
 -- Fixed-window rate limiting shared by every server instance.
 create table if not exists rate_limits (

@@ -85,3 +85,6 @@
 
 .panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .danger-zone { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+
+/* All and Personal sit above the organizations with a little air between the two groups. */
+.ledger-list--top { margin-bottom: 1.75rem; }

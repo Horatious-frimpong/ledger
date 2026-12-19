@@ -34,7 +34,7 @@ assistantRouter.post("/organizations/:orgId/assistant", perVisitor, async (req, 
   const org = await loadOrganization(req);
   const model = getModel();
   if (!model) {
-    console.error("The assistant is switched off because ANTHROPIC_API_KEY is not set. Add it to .env (or to the Vercel environment variables).");
+    console.error("The assistant is switched off because GEMINI_API_KEY is not set. Add it to .env (or to the Vercel environment variables).");
     throw new AppError(503, WORDS.unavailable);
   }
   const { messages } = parse(bodySchema, req.body);
