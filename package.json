@@ -16,7 +16,8 @@
     "test": "node --env-file-if-exists=.env --import tsx --test --test-concurrency=1 tests/*.test.ts",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "preview:full": "tsx --env-file-if-exists=.env server/preview.ts",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "assistant:check": "tsx --env-file-if-exists=.env scripts/check-assistant.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.2.0",

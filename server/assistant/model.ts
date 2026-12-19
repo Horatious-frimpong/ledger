@@ -18,7 +18,8 @@ export interface ModelClient {
   complete(request: ModelRequest): Promise<ModelReply>;
 }
 
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+// Google has stopped offering the older gemini-2.5 models to new keys (they answer "not found"), so the default is a current free one.
+export const DEFAULT_MODEL = "gemini-3.6-flash";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
 type GeminiPart = {
@@ -81,7 +82,7 @@ export function createGeminiClient(options: { apiKey: string; model?: string; fe
       const body = JSON.stringify({
         systemInstruction: { parts: [{ text: request.system }] },
         contents: toGeminiContents(request.messages),
-        tools: [{ functionDeclarations: request.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.input_schema) })) }],
+        ...(request.tools.length ? { tools: [{ functionDeclarations: request.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.input_schema) })) }] } : {}),
         generationConfig: { maxOutputTokens: 4096, temperature: 0.3 },
       });
 

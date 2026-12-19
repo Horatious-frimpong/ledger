@@ -61,7 +61,7 @@ Security: strict Content-Security-Policy, HSTS, no framing, locked-down Permissi
 only, input checked on the server, writes rate limited, one-word error messages (no technical detail leaks).
 The PDF fonts are Liberation Sans (SIL Open Font License).
 
-The assistant uses Google Gemini (set `GEMINI_API_KEY`, a free key from https://aistudio.google.com/apikey; optional `ASSISTANT_MODEL`, default `gemini-2.5-flash`). When you use it, the questions and the records it looks up for the open organization
+The assistant uses Google Gemini (set `GEMINI_API_KEY`, a free key from https://aistudio.google.com/apikey; optional `ASSISTANT_MODEL`, default `gemini-3.6-flash`). When you use it, the questions and the records it looks up for the open organization
 are sent to Google to produce the answer. The free Gemini plan has its own limits, and Google may use free-plan content to improve its products, so keep that in mind for private figures. Because there is no login, each visitor is limited to 20 questions
 an hour, so a stranger can't run up your bill. There is no daily limit. The tests use a
 scripted stand-in, so they never call the real service.

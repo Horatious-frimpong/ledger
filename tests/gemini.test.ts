@@ -39,6 +39,12 @@ describe("Gemini client", () => {
     assert.equal(declared[2].parameters.properties.kind.enum[0], "revenue"); // values are not upper-cased
   });
 
+  it("leaves the tools out when there are none", async () => {
+    const { sent, fetchImpl } = fakeGoogle([ok([{ text: "Hello" }])]);
+    await createGeminiClient({ apiKey: "k", fetchImpl }).complete(request({ tools: [] }));
+    assert.equal("tools" in sent[0]!.body, false);
+  });
+
   it("turns function calls into tool calls and keeps the signature", async () => {
     const { fetchImpl } = fakeGoogle([ok([{ thought: true, text: "private" }, { functionCall: { name: "get_summary", args: { from: "2026-01-01", to: "2026-12-31" } }, thoughtSignature: "sig1" }, { functionCall: { name: "monthly_totals", args: {} } }])]);
     const reply = await createGeminiClient({ apiKey: "k", fetchImpl }).complete(request());
